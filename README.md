@@ -50,4 +50,4 @@ Open Claude Desktop again and check that `stock-mcp` says "running" under Settin
 ## Limitations
 
 - The news is often off-topic. Asked about NVDA, it returned headlines about Visa and Akamai.
-- Claude only sees headlines, not full articles, so its "why" is a best guess.
+- `get_news` only returns headlines, so it often can't explain a move. In the screenshot, the quote came from stock-mcp and the reasons came from Claude's own web search.
