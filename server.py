@@ -1,4 +1,5 @@
 import os
+from datetime import date, datetime, timedelta
 
 import requests
 from dotenv import load_dotenv
@@ -27,7 +28,29 @@ def get_quote(symbol: str) -> dict:
     data = finnhub("quote", {"symbol": symbol})
     if not data.get("c"):
         return {"error": f"No quote found for {symbol}"}
-    return {"symbol": symbol, "price": data["c"], "change_pct": data["dp"]}
+    return {
+        "symbol": symbol,
+        "price": data["c"],
+        "change_pct": data["dp"],
+        "as_of": datetime.fromtimestamp(data["t"]).astimezone().isoformat(),
+    }
+
+
+@mcp.tool()
+def get_news(symbol: str) -> dict:
+    """Get up to 5 recent headlines about a US-listed company from the last 2 days."""
+    symbol = symbol.upper()
+    today = date.today()
+    articles = finnhub("company-news", {
+        "symbol": symbol,
+        "from": (today - timedelta(days=2)).isoformat(),
+        "to": today.isoformat(),
+    })
+    articles.sort(key=lambda a: a["datetime"], reverse=True)
+    return {
+        "symbol": symbol,
+        "articles": [{"headline": a["headline"], "source": a["source"]} for a in articles[:5]],
+    }
 
 
 if __name__ == "__main__":
